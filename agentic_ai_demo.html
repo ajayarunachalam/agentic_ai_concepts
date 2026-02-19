@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic AI — IT Support Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --panel: #0f1628;
+    --panel2: #141c35;
+    --border: #1e2d55;
+    --accent: #3b82f6;
+    --accent2: #06d6a0;
+    --accent3: #f59e0b;
+    --accent4: #f43f5e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow: 0 0 20px rgba(59,130,246,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 40px 0 32px;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(6,214,160,0.2));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 6px 18px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .header-sub {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  /* TICKET BANNER */
+  .ticket-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent3);
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin: 0 0 32px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .ticket-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+
+  .ticket-info { flex: 1; }
+
+  .ticket-id {
+    font-size: 11px;
+    color: var(--accent3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .ticket-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .ticket-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .ticket-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ticket-tag {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tag-critical { color: var(--accent4); border-color: var(--accent4); background: rgba(244,63,94,0.1); }
+  .tag-network { color: var(--accent); border-color: var(--accent); background: rgba(59,130,246,0.1); }
+  .tag-p1 { color: var(--accent3); border-color: var(--accent3); background: rgba(245,158,11,0.1); }
+
+  /* MAIN LAYOUT */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* CONCEPTS SIDEBAR */
+  .concepts-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: sticky;
+    top: 24px;
+  }
+
+  .concepts-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .concept-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid rgba(30,45,85,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .concept-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+  }
+
+  .concept-item:hover { background: var(--panel2); }
+  .concept-item.active { background: rgba(59,130,246,0.08); }
+  .concept-item.active::before { transform: scaleY(1); }
+  .concept-item.done .concept-num { background: var(--accent2); color: var(--bg); }
+
+  .concept-num {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .concept-item.active .concept-num {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(59,130,246,0.4);
+  }
+
+  .concept-text { flex: 1; min-width: 0; }
+  .concept-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .concept-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .concept-check { font-size: 14px; opacity: 0; transition: opacity 0.3s; }
+  .concept-item.done .concept-check { opacity: 1; }
+
+  /* AGENT WORKSPACE */
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* CONCEPT EXPLAINER */
+  .concept-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .concept-card.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, var(--panel2), var(--panel));
+  }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .card-header-text h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .card-header-text p { font-size: 12px; color: var(--muted); }
+
+  .concept-theory {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .theory-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .theory-text { font-size: 13px; color: #94a3b8; line-height: 1.7; }
+
+  /* AGENT LOG */
+  .agent-log {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel2);
+  }
+
+  .log-title {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .log-body {
+    padding: 16px 20px;
+    min-height: 300px;
+    max-height: 420px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .log-entry {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+    opacity: 0;
+    animation: slideIn 0.3s ease forwards;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .log-time { color: var(--muted); flex-shrink: 0; width: 60px; }
+  .log-tag {
+    flex-shrink: 0;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    height: fit-content;
+    margin-top: 1px;
+  }
+
+  .tag-think { background: rgba(245,158,11,0.2); color: var(--accent3); }
+  .tag-act { background: rgba(59,130,246,0.2); color: var(--accent); }
+  .tag-obs { background: rgba(6,214,160,0.2); color: var(--accent2); }
+  .tag-mem { background: rgba(168,85,247,0.2); color: #a855f7; }
+  .tag-tool { background: rgba(244,63,94,0.2); color: var(--accent4); }
+  .tag-guard { background: rgba(251,191,36,0.2); color: #fbbf24; }
+  .tag-ctx { background: rgba(99,102,241,0.2); color: #818cf8; }
+  .tag-err { background: rgba(244,63,94,0.2); color: var(--accent4); }
+  .tag-state { background: rgba(16,185,129,0.2); color: #10b981; }
+  .tag-orch { background: rgba(236,72,153,0.2); color: #ec4899; }
+  .tag-human { background: rgba(245,158,11,0.2); color: var(--accent3); }
+  .tag-mcp { background: rgba(139,92,246,0.2); color: #8b5cf6; }
+  .tag-info { background: rgba(100,116,139,0.2); color: var(--muted); }
+  .tag-llm { background: rgba(59,130,246,0.15); color: #93c5fd; }
+
+  .log-msg { color: var(--text); flex: 1; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: #050810;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 8px 0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .c-key { color: #93c5fd; }
+  .c-str { color: #86efac; }
+  .c-num { color: #fca5a5; }
+  .c-cmt { color: #475569; }
+  .c-fn { color: #f9a8d4; }
+  .c-kw { color: #c084fc; }
+
+  /* OLLAMA SECTION */
+  .ollama-section {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ollama-prompt {
+    background: #050810;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .prompt-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .prompt-text { color: #94a3b8; line-height: 1.6; }
+
+  .ollama-response {
+    background: #050810;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    min-height: 80px;
+  }
+
+  .response-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .response-text { color: #e2e8f0; line-height: 1.7; }
+
+  .typing-cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--accent2);
+    animation: blink 0.8s infinite;
+    vertical-align: middle;
+    border-radius: 1px;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 0 20px rgba(59,130,246,0.3);
+  }
+
+  .btn-primary:hover {
+    background: #2563eb;
+    box-shadow: 0 0 30px rgba(59,130,246,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { background: var(--border); }
+
+  .btn-success {
+    background: rgba(6,214,160,0.15);
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+
+  .btn-warn {
+    background: rgba(245,158,11,0.15);
+    color: var(--accent3);
+    border: 1px solid var(--accent3);
+  }
+
+  /* MEMORY TABLE */
+  .mem-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+  .mem-table th {
+    text-align: left; padding: 8px 12px;
+    background: var(--panel2);
+    color: var(--muted);
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .mem-table td { padding: 8px 12px; border-bottom: 1px solid rgba(30,45,85,0.5); }
+  .mem-table tr:hover td { background: rgba(59,130,246,0.04); }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; }
+  .pill-short { background: rgba(6,214,160,0.15); color: var(--accent2); }
+  .pill-long { background: rgba(168,85,247,0.15); color: #a855f7; }
+
+  /* STATE KANBAN */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 16px 24px;
+  }
+
+  .kanban-col {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .kanban-col-header {
+    padding: 8px 12px;
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kanban-item {
+    padding: 10px 12px;
+    margin: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .kanban-item span { color: var(--muted); font-size: 10px; display: block; margin-top: 3px; }
+
+  .col-todo .kanban-col-header { color: var(--muted); }
+  .col-progress .kanban-col-header { color: var(--accent3); border-bottom-color: rgba(245,158,11,0.3); }
+  .col-blocked .kanban-col-header { color: var(--accent4); border-bottom-color: rgba(244,63,94,0.3); }
+  .col-done .kanban-col-header { color: var(--accent2); border-bottom-color: rgba(6,214,160,0.3); }
+
+  /* GUARDRAIL ALERT */
+  .guardrail-alert {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-left: 4px solid var(--accent3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: #fbbf24;
+    margin: 8px 0;
+  }
+
+  /* HUMAN APPROVAL */
+  .approval-box {
+    background: rgba(6,214,160,0.05);
+    border: 1px solid rgba(6,214,160,0.3);
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin: 8px 0;
+  }
+
+  .approval-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700; margin-bottom: 8px;
+    color: var(--accent2);
+  }
+
+  .approval-detail { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+
+  .approval-btns { display: flex; gap: 10px; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: var(--panel2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--panel); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* FOOTER */
+  .demo-footer {
+    text-align: center;
+    padding: 32px 0 24px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .demo-footer span { color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .concepts-panel { position: static; }
+    .kanban { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, var(--panel2) 25%, var(--border) 50%, var(--panel2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+    height: 12px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .running-indicator {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--accent3);
+    padding: 0 24px 16px;
+  }
+
+  .spin { animation: spin 1s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .nav-arrows {
+    display: flex; gap: 8px;
+  }
+
+  .nav-arrow {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+
+  .nav-arrow:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+  .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-badge"> Using Ollama · Open-Source LLM</div>
+    <h1>Agentic AI — Key Concepts Illustration<br>Live IT Support Demo</h1>
+    <p class="header-sub">// Walk through each concept with a real IT support ticket scenario</p>
+  </header>
+
+  <!-- TICKET BANNER -->
+  <div class="ticket-banner">
+    <div class="ticket-icon">🎫</div>
+    <div class="ticket-info">
+      <div class="ticket-id">TICKET #INC-2024-8847</div>
+      <div class="ticket-title">Network connectivity failure — 47 users offline across Finance & HR floors (3F + 4F)</div>
+      <div class="ticket-desc">
+        Reporter: Ajay Arunachalam (Technical Manager) · Reported: 09:14 AM · Duration: 47 minutes and counting<br>
+        "Half the floor can't access Salesforce, SAP, or internal SharePoint. VPN keeps dropping. Meeting with CFO at 10:30 AM."
+      </div>
+      <div class="ticket-meta">
+        <span class="ticket-tag tag-critical">🔴 Critical</span>
+        <span class="ticket-tag tag-network">🌐 Network</span>
+        <span class="ticket-tag tag-p1">⚡ Priority 1</span>
+        <span class="ticket-tag" style="color:#a855f7;border-color:#a855f7;background:rgba(168,85,247,0.1)">👥 47 Users Affected</span>
+      </div>
+    </div>
+    <div style="flex-shrink:0;text-align:right;">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">PROGRESS</div>
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--accent2)" id="progressPct">0%</div>
+      <div class="progress-bar" style="width:120px">
+        <div class="progress-fill" id="progressBar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- SIDEBAR -->
+    <div class="concepts-panel">
+      <div class="concepts-header">10 Agent Concepts</div>
+      <div id="conceptList"></div>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace" id="workspace"></div>
+
+  </div>
+
+  <div class="demo-footer">
+    Built with <span>Ollama</span> · llama3.2 · Agentic AI Educational Demo<br>
+    Each step simulates a real agent loop iteration
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA: 10 CONCEPTS
+// ============================================================
+const concepts = [
+  {
+    id: 1,
+    name: "MCP",
+    sub: "Universal Plugin",
+    icon: "🔌",
+    color: "#8b5cf6",
+    tagClass: "tag-mcp",
+    theory: "Model Context Protocol (MCP) is a universal plugin standard that lets AI agents connect to any external tool, API, or service. Think of it as a USB port for AI — write once, works everywhere. The agent discovers available tools at runtime and selects the right one for each task.",
+    ollamaPrompt: `You are an IT support agent connected to MCP tools. A critical ticket just arrived:
+TICKET #INC-2024-8847: 47 users offline, Finance + HR floors (3F, 4F).
+Available MCP tools: [network_monitor, ticket_db, knowledge_base, runbook_executor, slack_notifier, jira_api, solarwinds_api, cisco_api]
+Task: Identify which tools you need and explain WHY each one is relevant to diagnose this issue.`,
+    ollamaResponse: `Analyzing ticket INC-2024-8847. Selecting relevant MCP tools:
+
+1. network_monitor → Need real-time traffic and interface stats for 3F/4F switches
+2. solarwinds_api → Pull topology map, identify which network segments are affected  
+3. cisco_api → Check switch/router configs and port-channel status
+4. ticket_db → Search historical incidents matching this pattern
+5. knowledge_base → Retrieve runbooks for 'mass connectivity loss - floor-level'
+6. slack_notifier → Will need to broadcast status updates to affected teams
+
+Registering tool handles... ✓ 6 tools acquired via MCP in 340ms
+Ready to begin diagnostic loop.`,
+    logEntries: [
+      { tag: "mcp", msg: "MCP broker contacted — discovering available tools..." },
+      { tag: "mcp", msg: "Tool manifest received: 12 available connectors" },
+      { tag: "act", msg: "Registering: network_monitor, solarwinds_api, cisco_api, ticket_db, knowledge_base, slack_notifier" },
+      { tag: "obs", msg: "6 tool handles acquired in 340ms — agent is now 'plugged in'" },
+      { tag: "info", msg: "MCP enables agents to use ANY tool without hardcoding — universal plugin architecture" }
+    ],
+    extra: null
+  },
+  {
+    id: 2,
+    name: "Reasoning Loop",
+    sub: "Think · Act · Observe · Repeat",
+    icon: "🔄",
+    color: "#3b82f6",
+    tagClass: "tag-think",
+    theory: "The Reasoning Loop is the heartbeat of every agent. It cycles through Think (plan what to do), Act (execute a tool or step), Observe (process the result), then Repeat — until the goal is achieved. This loop is what separates an agent from a simple one-shot LLM call.",
+    ollamaPrompt: `THINK phase — IT Support Agent reasoning:
+Ticket: 47 users offline, floors 3F+4F. Duration: 47 minutes.
+Available data: nothing yet.
+Generate your reasoning chain: What is the MOST LIKELY cause? What is your first action? What do you expect to find?`,
+    ollamaResponse: `THINK: 47 users across two full floors going offline simultaneously suggests a shared infrastructure failure rather than individual device issues. This rules out endpoint problems.
+
+Hypothesis 1 (HIGH): Core or distribution switch failure — floors 3F/4F likely share an upstream switch
+Hypothesis 2 (MEDIUM): DHCP server outage — mass IP lease failure would affect all users
+Hypothesis 3 (LOW): BGP/routing change pushed by network team in last hour
+
+ACT: Query solarwinds_api for interface status on SW-3F-CORE and SW-4F-CORE
+
+OBSERVE (expected): One or more ports down, error counters elevated, spanning-tree event possible
+
+LOOP: Will refine hypothesis based on observed data in next iteration`,
+    logEntries: [
+      { tag: "think", msg: "THINK → 47 users, 2 floors: shared infrastructure failure most likely" },
+      { tag: "think", msg: "Hypotheses ranked: [1] Switch failure, [2] DHCP outage, [3] Routing change" },
+      { tag: "act", msg: "ACT → solarwinds_api.getInterfaceStatus(targets=['SW-3F-CORE','SW-4F-CORE'])" },
+      { tag: "obs", msg: "OBSERVE → SW-4F-CORE: Port Gi0/24 DOWN, 847 CRC errors in last 60s" },
+      { tag: "think", msg: "THINK → Hypothesis 1 confirmed. Uplink failure on 4F switch propagating to 3F" },
+      { tag: "act", msg: "ACT → cisco_api.getPortChannelStatus('SW-4F-CORE', 'Po1')" },
+      { tag: "obs", msg: "OBSERVE → Port-channel Po1 degraded — member Gi0/24 failed, Gi0/25 sole active member" },
+      { tag: "info", msg: "Loop iteration 2 complete — cause identified, moving to resolution planning" }
+    ],
+    extra: null
+  },
+  {
+    id: 3,
+    name: "Memory",
+    sub: "Short/Long-Term Context",
+    icon: "🗄️",
+    color: "#a855f7",
+    tagClass: "tag-mem",
+    theory: "Agents use two types of memory: Short-term (working memory in the current context window — the ongoing conversation and tool results) and Long-term (persisted vector stores, databases, and knowledge bases from past interactions). Without memory, the agent re-solves every problem from scratch.",
+    ollamaPrompt: `Memory retrieval for ticket INC-2024-8847:
+Short-term: SW-4F-CORE Port-channel Po1 degraded, Gi0/24 failed
+Query long-term memory for: similar past incidents on 4F network infrastructure
+What relevant historical context should the agent recall right now?`,
+    ollamaResponse: `LONG-TERM MEMORY RETRIEVAL:
+
+📋 INC-2024-6231 (3 weeks ago): Same switch SW-4F-CORE — Gi0/24 had transient link flap after cleaning crew bumped the rack. Resolution: re-seat SFP module. Time to fix: 8 min.
+
+📋 INC-2024-3114 (2 months ago): Port-channel failure on 3F → root cause was faulty SFP (temperature threshold exceeded). Replaced SFP+, port-channel recovered.
+
+🔧 RUNBOOK-NET-047 retrieved: "Port-Channel Degraded — Single Member Active" → Step 1: Check physical SFP, Step 2: Clear error counters, Step 3: Force interface shutdown/no shutdown.
+
+SHORT-TERM: SW-4F-CORE Po1 degraded, Gi0/24 down, 847 CRC errors → CRC errors + historical SFP issues → STRONG match: faulty or unseated SFP on Gi0/24.`,
+    logEntries: [
+      { tag: "mem", msg: "SHORT-TERM: SW-4F-CORE · Po1 degraded · Gi0/24 down · 847 CRC errors" },
+      { tag: "mem", msg: "Querying LONG-TERM vector store: similarity search 'SW-4F-CORE port failure CRC'" },
+      { tag: "obs", msg: "MATCH (0.94): INC-2024-6231 — same switch, Gi0/24, SFP dislodged by cleaning crew" },
+      { tag: "obs", msg: "MATCH (0.87): INC-2024-3114 — SFP thermal failure, 3F similar pattern" },
+      { tag: "mem", msg: "RUNBOOK-NET-047 loaded: Port-Channel Degraded → SFP inspection steps" },
+      { tag: "info", msg: "Memory reduces MTTR: agent avoids re-diagnosing known pattern from scratch" }
+    ],
+    extra: {
+      type: "memory-table",
+      data: [
+        { id: "INC-6231", ago: "3 weeks", type: "SHORT", summary: "SW-4F-CORE Gi0/24 flap → SFP re-seat fixed in 8 min", match: "94%" },
+        { id: "INC-3114", ago: "2 months", type: "LONG", summary: "SFP thermal failure → port-channel degraded → replaced SFP+", match: "87%" },
+        { id: "RBK-047", ago: "Stored", type: "LONG", summary: "Runbook: Port-Channel Single-Member Degraded procedure", match: "91%" },
+        { id: "CURR", ago: "Live", type: "SHORT", summary: "SW-4F-CORE Po1 degraded, Gi0/24 DOWN, 847 CRC errors", match: "—" }
+      ]
+    }
+  },
+  {
+    id: 4,
+    name: "Guardrails",
+    sub: "Validation Before Action",
+    icon: "🛡️",
+    color: "#f43f5e",
+    tagClass: "tag-guard",
+    theory: "Guardrails are safety checks that validate agent actions BEFORE they execute. They prevent catastrophic mistakes by enforcing rules like: 'never touch production systems without change ticket', 'never send mass emails without approval', and 'always validate IP before pushing config changes.' A guardrail can BLOCK, WARN, or REQUIRE-APPROVAL.",
+    ollamaPrompt: `GUARDRAIL CHECK before executing:
+Proposed action: cisco_api.shutdownInterface('SW-CORE-01', 'Gi0/1') — this is the building's CORE switch uplink
+Risk assessment: What could go wrong? Should this action be ALLOWED, WARNED, or BLOCKED?`,
+    ollamaResponse: `🚨 GUARDRAIL TRIGGERED — ACTION BLOCKED
+
+Proposed: Shutdown Gi0/1 on SW-CORE-01
+Risk Level: CRITICAL
+
+Reasons for BLOCK:
+1. SW-CORE-01 is a CORE switch — Gi0/1 is the uplink to the distribution layer. Shutting it down would disconnect ALL floors, not just 3F/4F. This would escalate P1 → P0.
+2. No change ticket found for this action (CHG-XXXX required for core network changes).
+3. Maintenance window: NOT ACTIVE (business hours, 09:XX AM).
+
+GUARDRAIL RULE TRIGGERED: RULE-NET-003 "Core switch interfaces require CAB approval + active maintenance window"
+
+REDIRECTING to safe action: target SW-4F-CORE Gi0/24 instead (edge switch, single-floor impact already contained).
+
+Safe action approved: cisco_api.clearCounters('SW-4F-CORE', 'Gi0/24') ✓`,
+    logEntries: [
+      { tag: "think", msg: "Planning action: reset uplink on SW-CORE-01 Gi0/1..." },
+      { tag: "guard", msg: "⚠️ GUARDRAIL CHECK: validating against RULE-NET-003..." },
+      { tag: "guard", msg: "🚨 BLOCKED — SW-CORE-01 is a core device, action would affect ALL floors" },
+      { tag: "guard", msg: "Missing: change ticket CHG-XXXX, maintenance window not active" },
+      { tag: "think", msg: "Replanning — retargeting to SW-4F-CORE Gi0/24 (safe, edge scope)" },
+      { tag: "guard", msg: "✅ APPROVED — cisco_api.clearCounters('SW-4F-CORE', 'Gi0/24')" },
+      { tag: "info", msg: "Guardrails prevent the agent from making a bad situation catastrophically worse" }
+    ],
+    extra: { type: "guardrail-alert" }
+  },
+  {
+    id: 5,
+    name: "Tool Discovery",
+    sub: "Automatic Learning",
+    icon: "🔍",
+    color: "#06d6a0",
+    tagClass: "tag-tool",
+    theory: "Tool Discovery means the agent automatically discovers and learns to use new tools at runtime — without being re-trained. When you add a new API or service to the MCP registry, the agent reads the tool description and figures out when and how to use it. No hardcoding required.",
+    ollamaPrompt: `New tool just registered in MCP: 
+Tool: solarwinds_netpath v2.1
+Description: "Traces network path hop-by-hop, measures latency and packet loss at each hop, identifies bottleneck segments"
+No prior training on this tool. 
+Given current context (Po1 degraded, CRC on Gi0/24), how would you use this new tool? Write the call.`,
+    ollamaResponse: `Tool discovered: solarwinds_netpath v2.1
+Reading tool schema... understood.
+
+This tool can help me verify the path from an affected user's workstation to the gateway, confirming that Gi0/24 failure is indeed the bottleneck hop.
+
+Generated call (zero prior training on this tool):
+solarwinds_netpath.trace(
+  source="WS-FIN-047",     # affected workstation
+  destination="10.0.0.1",  # default gateway  
+  include_loss=True,
+  include_latency=True
+)
+
+Expected: Packet loss will spike at the hop corresponding to SW-4F-CORE, confirming Gi0/24 as the fault point.
+
+Result: 87% packet loss at SW-4F-CORE Gi0/24 hop — bottleneck confirmed ✓
+Tool discovery successful — no retraining required.`,
+    logEntries: [
+      { tag: "tool", msg: "New tool registered in MCP: solarwinds_netpath v2.1" },
+      { tag: "tool", msg: "Agent reading tool schema... description parsed in 120ms" },
+      { tag: "think", msg: "Reasoning: netpath can confirm Gi0/24 as bottleneck hop — highly relevant" },
+      { tag: "act", msg: "First-time tool use: solarwinds_netpath.trace(src='WS-FIN-047', dst='10.0.0.1')" },
+      { tag: "obs", msg: "87% packet loss at SW-4F-CORE Gi0/24 hop — fault confirmed" },
+      { tag: "info", msg: "Tool discovery: agents learn new capabilities at runtime without retraining" }
+    ],
+    extra: null
+  },
+  {
+    id: 6,
+    name: "Error Recovery",
+    sub: "Failing Gracefully",
+    icon: "♻️",
+    color: "#f59e0b",
+    tagClass: "tag-err",
+    theory: "Agents encounter failures — APIs time out, tools return errors, assumptions prove wrong. Error Recovery is the agent's ability to detect failures, diagnose WHY they failed, and choose a recovery strategy: retry with backoff, use a fallback tool, replan the approach, or escalate to a human. Failing gracefully keeps the agent productive.",
+    ollamaPrompt: `ERROR received: cisco_api.getInterfaceDiagnostics('SW-4F-CORE', 'Gi0/24') returned:
+{"error": "SSH_TIMEOUT", "code": 408, "device": "SW-4F-CORE", "message": "Connection timed out after 30s"}
+How do you recover from this error? What are your options?`,
+    ollamaResponse: `ERROR DETECTED: SSH timeout on SW-4F-CORE
+
+Recovery strategy selection:
+Option A — RETRY: Wait 5s, retry SSH. Risk: device may be overloaded/unreachable
+Option B — FALLBACK TOOL: Use solarwinds_api.getDeviceStatus('SW-4F-CORE') — SNMP-based, independent of SSH  
+Option C — ALTERNATIVE PATH: Query upstream switch SW-DIST-02 for neighbor status of SW-4F-CORE
+Option D — ESCALATE: Flag to network team if all fail
+
+CHOSEN: Option B (fastest, independent protocol)
+solarwinds_api.getDeviceStatus('SW-4F-CORE') → 
+  CPU: 94% ⚠️ (critical!)
+  Memory: 89% ⚠️
+  SSH sessions: maxed out (16/16)
+
+NEW INSIGHT: Switch is under heavy load — SSH timeout was a symptom! CPU spike possibly caused by spanning-tree reconvergence loop triggered by Gi0/24 failure.
+
+Updating hypothesis... escalating urgency.`,
+    logEntries: [
+      { tag: "act", msg: "cisco_api.getInterfaceDiagnostics('SW-4F-CORE', 'Gi0/24')..." },
+      { tag: "err", msg: "❌ SSH_TIMEOUT (408) — connection failed after 30s" },
+      { tag: "think", msg: "Error recovery: SSH unavailable. Selecting fallback: SNMP via solarwinds_api" },
+      { tag: "act", msg: "FALLBACK → solarwinds_api.getDeviceStatus('SW-4F-CORE')" },
+      { tag: "obs", msg: "CPU: 94% ⚠️ Memory: 89% ⚠️ — switch under heavy load" },
+      { tag: "think", msg: "Insight: SSH timeout was SYMPTOM of CPU overload — spanning-tree reconvergence?" },
+      { tag: "obs", msg: "Syslog: 47 spanning-tree topology change events in last 5 minutes — confirmed!" },
+      { tag: "info", msg: "Error recovery turned a dead-end into a NEW diagnostic insight" }
+    ],
+    extra: null
+  },
+  {
+    id: 7,
+    name: "Human in the Loop",
+    sub: "Knowing When to Ask",
+    icon: "👤",
+    color: "#f59e0b",
+    tagClass: "tag-human",
+    theory: "The agent knows when to pause and ask a human. Not for every decision — that defeats the purpose of an agent — but for high-stakes, irreversible, or ambiguous actions. Human-in-the-Loop is about intelligent escalation: the agent presents a clear problem statement, its recommendation, and the exact decision it needs from you.",
+    ollamaPrompt: `Current situation: SW-4F-CORE has 94% CPU, spanning-tree reconvergence loop detected.
+Proposed remediation: Issue spanning-tree root guard + disable Gi0/24 then re-enable.
+Risk: This WILL cause a brief (30-60 second) network interruption for all 47 users.
+Should the agent execute this automatically or ask the human? Explain your reasoning.`,
+    ollamaResponse: `DECISION: PAUSE → Request human approval
+
+Reasoning: 
+- The action is REVERSIBLE but will cause confirmed user-visible disruption
+- Impact: 47 users will lose connectivity for 30-60 seconds
+- Current time: 09:58 AM — Sarah Chen's CFO meeting is at 10:30 AM (32 min away)
+- This is within the acceptable window IF the human approves now
+
+Presenting to Network Engineer on-call (Priya Sharma):
+
+"I've identified the root cause: SW-4F-CORE is in a spanning-tree reconvergence loop triggered by Gi0/24 SFP failure (94% CPU). 
+
+RECOMMENDED FIX: 
+1. Enable spanning-tree root guard on SW-4F-CORE  
+2. Shutdown Gi0/24 → no shutdown (clears error state)
+Estimated interruption: 30-60 seconds. All users back online afterward.
+
+Shall I proceed? This must happen before 10:00 AM to clear before the 10:30 CFO meeting."
+
+Awaiting approval... [HOLD]`,
+    logEntries: [
+      { tag: "think", msg: "Proposed fix identified. Evaluating: should I auto-execute?" },
+      { tag: "think", msg: "Risk assessment: confirmed user-visible disruption, 47 users, CFO meeting at 10:30" },
+      { tag: "human", msg: "DECISION: Pause for human approval — impact too significant to auto-execute" },
+      { tag: "human", msg: "Notifying on-call engineer: Priya Sharma via PagerDuty + Slack" },
+      { tag: "human", msg: "Presenting: root cause, recommendation, expected interruption window" },
+      { tag: "info", msg: "Human-in-loop: agent packages its findings into a DECISION, not just raw data" }
+    ],
+    extra: { type: "human-approval" }
+  },
+  {
+    id: 8,
+    name: "Context Engineering",
+    sub: "Providing Right Info",
+    icon: "⚗️",
+    color: "#6366f1",
+    tagClass: "tag-ctx",
+    theory: "Context Engineering is the art of curating EXACTLY the right information into the agent's context window. Too little context → wrong decisions. Too much context → the agent gets confused or hits token limits. Good context engineering means structuring summaries, filtering noise, and presenting data in formats the LLM reasons best with.",
+    ollamaPrompt: `You must now compose the OPTIMAL context for the remediation step. 
+You have: 847 lines of syslog, full SNMP MIB data, 3 runbooks, 2 past incident reports, Slack history.
+Compose a TIGHT context summary (under 400 tokens) that contains ONLY what the agent needs to execute the fix correctly.`,
+    ollamaResponse: `ENGINEERED CONTEXT (387 tokens):
+
+=== INCIDENT CONTEXT ===
+Ticket: INC-2024-8847 | Severity: P1 | Duration: 51 min
+Affected: 47 users, floors 3F+4F | Deadline: 10:30 AM CFO meeting
+
+=== ROOT CAUSE (confirmed) ===  
+Device: SW-4F-CORE | Port: Gi0/24 (SFP failure, 847 CRC errors)
+Impact: Po1 port-channel degraded (Gi0/25 sole member)
+Secondary: Spanning-tree reconvergence loop → CPU 94%
+
+=== APPROVED ACTIONS ===
+[Human approved 09:59 AM — Priya Sharma, Network Eng]
+1. ip stp root-guard Gi0/24
+2. interface Gi0/24 → shutdown → no shutdown
+3. Monitor Po1 for recovery (target: both members active)
+
+=== SUCCESS CRITERIA ===
+- Po1 both members active
+- CPU < 50% within 2 min
+- User ping to gateway < 5ms
+
+=== EXCLUDED (noise filtered) ===
+- 847 syslog lines → condensed above
+- Full MIB data → extracted 3 relevant OIDs only
+- Runbook steps 1-4 (completed) → steps 5-7 only`,
+    logEntries: [
+      { tag: "ctx", msg: "Raw data in scope: 847 syslog lines, 3 runbooks, 2 incidents, full SNMP MIB" },
+      { tag: "ctx", msg: "Context budget: ~400 tokens (optimal for reasoning, not overloading window)" },
+      { tag: "act", msg: "Filtering: extracting only root cause, approved actions, success criteria" },
+      { tag: "ctx", msg: "Noise removed: 844 redundant syslog lines, irrelevant MIB OIDs, completed runbook steps" },
+      { tag: "obs", msg: "Engineered context: 387 tokens — tight, structured, actionable" },
+      { tag: "info", msg: "Context engineering: quality > quantity. The right 400 tokens beats 4000 noisy ones" }
+    ],
+    extra: null
+  },
+  {
+    id: 9,
+    name: "State Management",
+    sub: "Tracking Complex Tasks",
+    icon: "📋",
+    color: "#10b981",
+    tagClass: "tag-state",
+    theory: "Complex agent tasks have MANY parallel sub-tasks, each with their own status. State Management tracks what's done, what's in-progress, what's blocked, and what's pending — across the entire task graph. Without it, the agent loses track and either re-does work or misses critical steps.",
+    ollamaPrompt: `Current agent state after 8 steps. Generate a complete task state board showing:
+- Completed steps
+- In-progress steps  
+- Blocked items
+- Pending actions
+For the full resolution of INC-2024-8847.`,
+    ollamaResponse: `TASK STATE — INC-2024-8847
+
+✅ DONE:
+- Ticket ingested and classified (P1, Network, 47 users)
+- MCP tools registered (6 tools)
+- Root cause identified (SW-4F-CORE Gi0/24 SFP/CRC failure)
+- Spanning-tree loop confirmed (CPU 94%)  
+- Human approval obtained (Priya Sharma, 09:59 AM)
+- Context engineered for remediation
+
+🔄 IN PROGRESS:
+- Executing fix: stp root-guard + Gi0/24 bounce
+- Monitoring Po1 recovery
+
+⛔ BLOCKED:
+- Physical SFP inspection (requires on-site tech dispatch)
+
+⏳ PENDING:
+- Verify all 47 users restored (ping sweep)
+- Send resolution update to Sarah Chen
+- Post-incident report generation
+- JIRA ticket update with RCA
+- Schedule SFP replacement (change ticket)`,
+    logEntries: [
+      { tag: "state", msg: "State snapshot: 8 of 14 sub-tasks complete" },
+      { tag: "state", msg: "✅ DONE: triage, tool-setup, diagnosis, approval, context-prep" },
+      { tag: "state", msg: "🔄 IN PROGRESS: fix execution, Po1 monitoring (2 parallel threads)" },
+      { tag: "state", msg: "⛔ BLOCKED: physical SFP inspection — needs on-site dispatch" },
+      { tag: "state", msg: "⏳ PENDING: user verification, RCA report, JIRA update, SFP change ticket" },
+      { tag: "act", msg: "Dispatching field tech for SFP inspection — unblocking the BLOCKED item" },
+      { tag: "info", msg: "State management prevents dropped balls in complex multi-step remediation" }
+    ],
+    extra: { type: "kanban" }
+  },
+  {
+    id: 10,
+    name: "Runtime Orchestration",
+    sub: "Managing Environment",
+    icon: "⚙️",
+    color: "#ec4899",
+    tagClass: "tag-orch",
+    theory: "Runtime Orchestration is the meta-layer that manages the agent itself: scheduling loops, managing tool connections, handling parallelism, enforcing timeouts, and coordinating multi-agent workflows. It's the 'OS' that keeps the agent running reliably in production — monitoring health, recycling context windows, and triggering handoffs between specialized sub-agents.",
+    ollamaPrompt: `Runtime orchestration summary for INC-2024-8847:
+Total runtime: 51 minutes. Loops completed: 12. Tools called: 23 times.
+The fix has been executed. Draft a complete orchestration summary including: timing, handoffs, resource usage, and lessons learned for improving future P1 response.`,
+    ollamaResponse: `🎛️ ORCHESTRATION SUMMARY — INC-2024-8847
+
+TIMELINE:
+09:14 → Ticket created | 09:14 → Agent triggered (auto-detect P1)
+09:16 → Diagnosis complete | 09:59 → Human approval
+10:02 → Fix executed | 10:04 → 47 users restored ✅
+
+LOOP METRICS:
+Reasoning loops: 12 | Tool calls: 23 | Tokens used: 18,400
+Errors encountered: 2 (SSH timeout → recovered, SFP read timeout → recovered)
+Human interventions: 1 (approval gate)
+
+AGENT HANDOFFS:
+NetworkDiagAgent → RemediationAgent (at loop 7) → MonitoringAgent (ongoing)
+
+RESOURCE USAGE:
+Peak context: 71% of window | Avg tool latency: 287ms
+Context resets: 2 (engineered summarization)
+
+POST-INCIDENT ACTIONS TRIGGERED:
+✓ JIRA INC-2024-8847 updated with RCA
+✓ Slack #network-ops: "P1 resolved — 47 users restored, 50 min MTTR"
+✓ SFP replacement scheduled: CHG-2024-1102 (Friday maintenance window)
+✓ Runbook RUNBOOK-NET-047 updated with spanning-tree symptom
+✓ Long-term memory: incident stored for future retrieval
+
+MTTR: 50 minutes | Baseline P1 MTTR (manual): 3.2 hours | Improvement: 74% ⬇️`,
+    logEntries: [
+      { tag: "orch", msg: "🎛️ Runtime summary: 12 loops · 23 tool calls · 18,400 tokens consumed" },
+      { tag: "orch", msg: "Agent handoffs: NetworkDiagAgent → RemediationAgent → MonitoringAgent" },
+      { tag: "orch", msg: "Context windows recycled: 2 times (engineered summarization prevented overflow)" },
+      { tag: "act", msg: "Fix executed: stp root-guard + Gi0/24 bounce → Po1 fully restored" },
+      { tag: "obs", msg: "✅ All 47 users restored — ping sweep 100% success — 10:04 AM" },
+      { tag: "orch", msg: "Post-incident: JIRA updated, Slack notified, runbook improved, SFP CHG created" },
+      { tag: "obs", msg: "📊 MTTR: 50 min vs 3.2hr manual baseline → 74% improvement" },
+      { tag: "info", msg: "🎉 Incident INC-2024-8847 RESOLVED — Agentic AI demo complete!" }
+    ],
+    extra: null
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let current = 0;
+let running = false;
+
+// ============================================================
+// BUILD UI
+// ============================================================
+function init() {
+  buildSidebar();
+  buildWorkspace(0);
+  updateProgress(0);
+}
+
+function buildSidebar() {
+  const list = document.getElementById('conceptList');
+  list.innerHTML = concepts.map((c, i) => `
+    <div class="concept-item ${i === 0 ? 'active' : ''}" id="side-${i}" onclick="selectConcept(${i})">
+      <div class="concept-num" id="num-${i}">${i+1}</div>
+      <div class="concept-text">
+        <div class="concept-name">${c.icon} ${c.name}</div>
+        <div class="concept-sub">${c.sub}</div>
+      </div>
+      <div class="concept-check" id="check-${i}">✓</div>
+    </div>
+  `).join('');
+}
+
+function buildWorkspace(idx) {
+  const c = concepts[idx];
+  const ws = document.getElementById('workspace');
+
+  ws.innerHTML = `
+    <!-- CONCEPT CARD -->
+    <div class="concept-card active" id="concept-card">
+      <div class="card-header">
+        <div class="card-icon" style="background:linear-gradient(135deg, ${c.color}22, ${c.color}44); border:1px solid ${c.color}44">${c.icon}</div>
+        <div class="card-header-text">
+          <h2>Concept ${c.id}: ${c.name}</h2>
+          <p>${c.sub}</p>
+        </div>
+        <div style="margin-left:auto" class="nav-arrows">
+          <button class="nav-arrow" onclick="prevConcept()" ${idx === 0 ? 'disabled' : ''}>◀</button>
+          <button class="nav-arrow" onclick="nextConcept()" ${idx === concepts.length-1 ? 'disabled' : ''}>▶</button>
+        </div>
+      </div>
+
+      <div class="concept-theory">
+        <div class="theory-label">📖 What is it?</div>
+        <div class="theory-text">${c.theory}</div>
+      </div>
+
+      ${c.extra?.type === 'memory-table' ? buildMemoryTable(c.extra.data) : ''}
+      ${c.extra?.type === 'guardrail-alert' ? buildGuardrailAlert() : ''}
+      ${c.extra?.type === 'human-approval' ? buildHumanApproval() : ''}
+      ${c.extra?.type === 'kanban' ? buildKanban() : ''}
+
+      <!-- OLLAMA SECTION -->
+      <div class="ollama-section">
+        <div class="ollama-prompt">
+          <div class="prompt-label">🧠 OLLAMA PROMPT <span style="color:var(--muted);font-size:9px;letter-spacing:1px">(llama3.2)</span></div>
+          <div class="prompt-text">${c.ollamaPrompt.replace(/\n/g, '<br>')}</div>
+        </div>
+        <div class="ollama-response" id="ollama-response">
+          <div class="response-label">⚡ LLM RESPONSE</div>
+          <div class="response-text" id="response-text" style="color:var(--muted);font-style:italic">Click "Run Agent Step" to simulate Ollama response...</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="runBtn" onclick="runStep()">
+          ▶ Run Agent Step
+        </button>
+        <button class="btn btn-secondary" onclick="clearLog()">⊘ Clear Log</button>
+        ${idx < concepts.length-1 ? `<button class="btn btn-success" id="nextBtn" onclick="nextConcept()" style="display:none">Next Concept →</button>` : `<button class="btn btn-success" id="nextBtn" onclick="showSummary()" style="display:none">🎉 View Summary</button>`}
+      </div>
+    </div>
+
+    <!-- AGENT LOG -->
+    <div class="agent-log">
+      <div class="log-header">
+        <div class="log-title">
+          <div class="live-dot"></div>
+          AGENT EXECUTION LOG
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Concept ${idx+1}/10 · ${c.name}</div>
+      </div>
+      <div class="log-body" id="log-body">
+        <div class="log-entry" style="opacity:1">
+          <span class="log-time">--:--:--</span>
+          <span class="log-tag tag-info">INFO</span>
+          <span class="log-msg">Agent ready · Concept ${idx+1}: ${c.name} · Awaiting step execution...</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildMemoryTable(data) {
+  return `
+  <div style="padding:0 24px 16px">
+    <div class="theory-label" style="margin-bottom:10px">💾 Memory Store Contents</div>
+    <table class="mem-table">
+      <thead><tr><th>ID</th><th>When</th><th>Type</th><th>Summary</th><th>Match</th></tr></thead>
+      <tbody>
+        ${data.map(r => `<tr>
+          <td style="color:var(--accent)">${r.id}</td>
+          <td style="color:var(--muted)">${r.ago}</td>
+          <td><span class="pill ${r.type === 'SHORT' ? 'pill-short' : 'pill-long'}">${r.type}</span></td>
+          <td>${r.summary}</td>
+          <td style="color:var(--accent2);font-weight:700">${r.match}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function buildGuardrailAlert() {
+  return `
+  <div style="padding:0 24px 16px">
+    <div class="guardrail-alert">
+      <span style="font-size:20px">🚨</span>
+      <div>
+        <div style="font-weight:700;margin-bottom:4px">GUARDRAIL TRIGGERED: RULE-NET-003</div>
+        <div style="font-size:12px;color:#fbbf24;opacity:0.8">Core network device detected. Action blocked: no change ticket, outside maintenance window. Agent redirected to safe equivalent action on edge device only.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildHumanApproval() {
+  return `
+  <div style="padding:0 24px 16px">
+    <div class="approval-box">
+      <div class="approval-title">👤 Human Approval Required</div>
+      <div class="approval-detail">
+        <strong>Action:</strong> spanning-tree root-guard + bounce Gi0/24 on SW-4F-CORE<br>
+        <strong>Impact:</strong> 30-60 second interruption for all 47 affected users<br>
+        <strong>Deadline:</strong> Must execute before 10:00 AM (30 min before CFO meeting)<br>
+        <strong>Assignee:</strong> Priya Sharma, Network Engineer (on-call)
+      </div>
+      <div class="approval-btns">
+        <button class="btn btn-success" onclick="approveAction(this)">✅ Approve & Execute</button>
+        <button class="btn btn-secondary" onclick="denyAction(this)">✗ Deny — Reassign</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildKanban() {
+  return `
+  <div class="kanban">
+    <div class="kanban-col col-done">
+      <div class="kanban-col-header">✅ DONE</div>
+      <div class="kanban-item">Ticket Triage<span>P1 classified</span></div>
+      <div class="kanban-item">MCP Tools Setup<span>6 tools registered</span></div>
+      <div class="kanban-item">Root Cause ID<span>SW-4F-CORE Gi0/24</span></div>
+      <div class="kanban-item">Human Approval<span>Priya · 09:59 AM</span></div>
+    </div>
+    <div class="kanban-col col-progress">
+      <div class="kanban-col-header">🔄 IN PROGRESS</div>
+      <div class="kanban-item">Fix Execution<span>Gi0/24 bounce...</span></div>
+      <div class="kanban-item">Po1 Monitoring<span>Watching recovery</span></div>
+    </div>
+    <div class="kanban-col col-blocked">
+      <div class="kanban-col-header">⛔ BLOCKED</div>
+      <div class="kanban-item">SFP Inspection<span>Needs on-site tech</span></div>
+    </div>
+    <div class="kanban-col col-todo">
+      <div class="kanban-col-header">⏳ PENDING</div>
+      <div class="kanban-item">User Verification<span>47-user ping sweep</span></div>
+      <div class="kanban-item">RCA Report<span>Post-incident doc</span></div>
+      <div class="kanban-item">JIRA Update<span>CHG ticket + close</span></div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+function selectConcept(idx) {
+  current = idx;
+  document.querySelectorAll('.concept-item').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  buildWorkspace(idx);
+  updateProgress(idx);
+}
+
+function nextConcept() {
+  if (current < concepts.length - 1) selectConcept(current + 1);
+}
+
+function prevConcept() {
+  if (current > 0) selectConcept(current - 1);
+}
+
+function clearLog() {
+  const log = document.getElementById('log-body');
+  if (log) log.innerHTML = '';
+}
+
+function updateProgress(idx) {
+  const completedCount = document.querySelectorAll('.concept-item.done').length;
+  const pct = Math.round((completedCount / concepts.length) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function approveAction(btn) {
+  btn.textContent = '✅ Approved!';
+  btn.disabled = true;
+  btn.parentElement.nextElementSibling && (btn.parentElement.innerHTML = '<span style="color:var(--accent2);font-size:13px">✅ Approved by Priya Sharma at 09:59 AM — fix queued for execution</span>');
+  addLogEntry('human', '✅ Priya Sharma APPROVED — executing fix in 5 seconds...', 500);
+}
+
+function denyAction(btn) {
+  btn.parentElement.innerHTML = '<span style="color:var(--accent4);font-size:13px">✗ Denied — ticket re-routed to Level 3 Network Team</span>';
+  addLogEntry('human', '✗ Action denied — escalating to L3 Network Team', 300);
+}
+
+function addLogEntry(tag, msg, delay = 0) {
+  setTimeout(() => {
+    const log = document.getElementById('log-body');
+    if (!log) return;
+    const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `
+      <span class="log-time">${time}</span>
+      <span class="log-tag tag-${tag}">${tag.toUpperCase()}</span>
+      <span class="log-msg">${msg}</span>
+    `;
+    log.appendChild(entry);
+    log.scrollTop = log.scrollHeight;
+  }, delay);
+}
+
+async function runStep() {
+  if (running) return;
+  running = true;
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = '⟳ Running...';
+
+  const c = concepts[current];
+  const log = document.getElementById('log-body');
+
+  // Fire log entries with delays
+  c.logEntries.forEach((entry, i) => {
+    addLogEntry(entry.tag, entry.msg, i * 600);
+  });
+
+  // After log entries, type the response
+  const totalLogTime = c.logEntries.length * 600 + 400;
+
+  setTimeout(async () => {
+    const responseEl = document.getElementById('response-text');
+    if (!responseEl) return;
+
+    responseEl.innerHTML = '<span class="typing-cursor"></span>';
+    responseEl.style.color = 'var(--text)';
+    responseEl.style.fontStyle = 'normal';
+
+    const text = c.ollamaResponse;
+    let i = 0;
+    const speed = Math.max(8, Math.floor(2000 / text.length));
+
+    function typeChar() {
+      if (i < text.length) {
+        const chunk = text.slice(0, i+1).replace(/\n/g, '<br>');
+        responseEl.innerHTML = chunk + '<span class="typing-cursor"></span>';
+        i++;
+        setTimeout(typeChar, speed);
+      } else {
+        responseEl.innerHTML = text.replace(/\n/g, '<br>');
+        finishStep();
+      }
+    }
+    typeChar();
+  }, totalLogTime);
+
+  function finishStep() {
+    running = false;
+    btn.disabled = false;
+    btn.textContent = '↺ Re-run Step';
+
+    // Mark concept as done
+    const sideEl = document.getElementById(`side-${current}`);
+    const checkEl = document.getElementById(`check-${current}`);
+    const numEl = document.getElementById(`num-${current}`);
+    if (sideEl) sideEl.classList.add('done');
+    if (checkEl) checkEl.style.opacity = '1';
+
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.style.display = 'flex';
+
+    updateProgress(current);
+  }
+}
+
+function showSummary() {
+  const ws = document.getElementById('workspace');
+  ws.innerHTML = `
+    <div class="concept-card active" style="text-align:center;padding:48px 32px">
+      <div style="font-size:64px;margin-bottom:24px">🎉</div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;
+        background:linear-gradient(135deg,#fff,var(--accent),var(--accent2));
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        background-clip:text;margin-bottom:16px">
+        All 10 Concepts Complete!
+      </h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:40px">
+        INC-2024-8847 resolved in 50 minutes · 74% faster than manual baseline
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:600px;margin:0 auto 40px;text-align:left">
+        ${concepts.map(c => `
+          <div style="background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center">
+            <span style="font-size:24px">${c.icon}</span>
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700">${c.id}. ${c.name}</div>
+              <div style="font-size:11px;color:var(--muted)">${c.sub}</div>
+            </div>
+            <span style="margin-left:auto;color:var(--accent2)">✓</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-primary" style="margin:0 auto" onclick="selectConcept(0)">↺ Start Over</button>
+    </div>
+  `;
+  document.getElementById('progressPct').textContent = '100%';
+  document.getElementById('progressBar').style.width = '100%';
+}
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+</body>
+</html>
